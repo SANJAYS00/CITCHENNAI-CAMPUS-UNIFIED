@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campus Unified Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== VARIABLES & RESET ===== */
+:root{--bg-dark:#0b0f1a;--bg-card:#141927;--bg-card2:#1a2035;--bg-sidebar:#0d1120;--border:rgba(255,255,255,0.07);--accent:#38bdf8;--accent-2:#818cf8;--green:#34d399;--orange:#fb923c;--red:#f87171;--yellow:#fbbf24;--purple:#a78bfa;--teal:#2dd4bf;--text-primary:#e8eaf0;--text-secondary:#8b93a8;--text-muted:#4b5568;--grad-blue:linear-gradient(135deg,#1e40af,#38bdf8);--grad-green:linear-gradient(135deg,#065f46,#34d399);--sidebar-w:240px;--topnav-h:64px;--radius:14px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,0.35);--shadow-lg:0 8px 40px rgba(0,0,0,0.5);--font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{font-family:var(--font-body);color:var(--text-primary);background:var(--bg-dark);line-height:1.6;-webkit-font-smoothing:antialiased;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;background:none;font-family:inherit;}
+input,textarea,select{font-family:inherit;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg-dark);}::-webkit-scrollbar-thumb{background:var(--bg-card2);border-radius:99px;}
+.hidden{display:none!important;}
+
+/* ===== GLASS ===== */
+.glass-card{background:rgba(20,25,39,0.85);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(16px);box-shadow:var(--shadow);}
+.glass{background:rgba(13,17,32,0.72);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08);}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
+@keyframes slideInToast{from{transform:translateX(120%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes floatOrb{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,20px) scale(1.1);}}
+.fa-spin{animation:spin 1s linear infinite;}
+.shake{animation:shake 0.4s ease;}
+
+/* ===== UTILITIES ===== */
+.section-title{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:1.5rem 0 0.8rem;letter-spacing:.02em;}
+.back-row{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;}
+.back-btn{display:flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:99px;background:var(--bg-card2);color:var(--text-secondary);font-size:.85rem;font-weight:500;border:1px solid var(--border);transition:all .2s;}
+.back-btn:hover{background:var(--bg-card);color:var(--accent);border-color:var(--accent);}
+.input-group{display:flex;flex-direction:column;gap:.4rem;}
+.input-group label{font-size:.78rem;font-weight:600;color:var(--text-secondary);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:.4rem;}
+.input-group input,.input-group textarea{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-primary);padding:.85rem 1rem;font-size:.95rem;outline:none;transition:all .2s;width:100%;}
+.input-group input:focus,.input-group textarea:focus{border-color:var(--accent);background:rgba(56,189,248,0.06);box-shadow:0 0 0 3px rgba(56,189,248,0.12);}
+.input-group textarea{resize:vertical;}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .75rem;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.badge-approved{background:rgba(52,211,153,0.15);color:var(--green);border:1px solid rgba(52,211,153,0.3);}
+.badge-pending{background:rgba(251,191,36,0.15);color:var(--yellow);border:1px solid rgba(251,191,36,0.3);}
+.badge-rejected{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:var(--radius-sm);padding:.8rem 1.2rem;color:var(--text-primary);font-size:.9rem;box-shadow:var(--shadow-lg);z-index:9999;animation:slideInToast .3s ease;display:flex;align-items:center;gap:.5rem;}
+
+/* ===== LOGIN PAGE ===== */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;animation:floatOrb 8s ease-in-out infinite alternate;}
+.orb-1{width:500px;height:500px;background:radial-gradient(circle,#1e40af,transparent);top:-100px;left:-100px;}
+.orb-2{width:400px;height:400px;background:radial-gradient(circle,#38bdf8,transparent);bottom:-80px;right:-80px;animation-delay:2s;}
+.orb-3{width:300px;height:300px;background:radial-gradient(circle,#818cf8,transparent);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:4s;}
+.login-wrapper{position:relative;z-index:1;width:100%;max-width:440px;padding:1.5rem;animation:fadeInUp .6s ease;}
+.login-card{border-radius:20px;padding:2.5rem 2rem;border:1px solid rgba(56,189,248,0.15);box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+.login-header{text-align:center;margin-bottom:2rem;}
+.brand-icon{width:64px;height:64px;background:var(--grad-blue);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;margin:0 auto 1rem;box-shadow:0 8px 24px rgba(56,189,248,0.35);}
+.brand-name{font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--text-primary);letter-spacing:-.02em;}
+.brand-name span{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-tagline{color:var(--text-secondary);font-size:.9rem;margin-top:.3rem;}
+.login-form{display:flex;flex-direction:column;gap:1.2rem;}
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:3rem;width:100%;}
+.toggle-pass{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:1rem;transition:color .2s;}
+.toggle-pass:hover{color:var(--accent);}
+.login-options{display:flex;align-items:center;justify-content:space-between;font-size:.85rem;}
+.remember-me{display:flex;align-items:center;gap:.5rem;color:var(--text-secondary);cursor:pointer;}
+.remember-me input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px;}
+.forgot-link{color:var(--accent);font-weight:500;}
+.login-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-size:1rem;font-weight:700;font-family:var(--font-display);padding:.9rem;border-radius:10px;transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(14,165,233,0.35);letter-spacing:.03em;}
+.login-btn:hover{opacity:.92;transform:translateY(-1px);}
+.btn-arrow{margin-left:auto;transition:transform .2s;}
+.login-btn:hover .btn-arrow{transform:translateX(4px);}
+.login-error{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);border-radius:8px;padding:.65rem 1rem;color:var(--red);font-size:.85rem;display:flex;align-items:center;gap:.5rem;}
+.demo-hint{margin-top:1.5rem;text-align:center;background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:8px;padding:.65rem;font-size:.8rem;color:var(--text-muted);}
+.demo-hint strong{color:var(--accent);}
+
+/* ===== APP SHELL ===== */
+#appShell{display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s ease;overflow-y:auto;}
+.sidebar-brand{display:flex;align-items:center;gap:.7rem;padding:1.3rem 1.2rem;border-bottom:1px solid var(--border);font-family:var(--font-display);font-size:1.05rem;color:var(--text-primary);}
+.sidebar-brand i{width:36px;height:36px;background:var(--grad-blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:#fff;flex-shrink:0;}
+.sidebar-brand b{background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-nav{flex:1;padding:1rem .7rem;display:flex;flex-direction:column;gap:.2rem;}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:.9rem;font-weight:500;transition:all .2s;position:relative;cursor:pointer;}
+.nav-item i{width:18px;text-align:center;font-size:.9rem;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:var(--text-primary);}
+.nav-item.active{background:rgba(56,189,248,0.12);color:var(--accent);font-weight:600;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:99px;}
+.sidebar-footer{padding:1rem .7rem;border-top:1px solid var(--border);}
+.logout-btn{width:100%;display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;border-radius:var(--radius-sm);color:var(--text-muted);font-size:.9rem;font-weight:500;transition:all .2s;}
+.logout-btn:hover{background:rgba(248,113,113,0.1);color:var(--red);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99;}
+.main-content{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin .3s ease;}
+.topnav{height:var(--topnav-h);display:flex;align-items:center;padding:0 1.5rem;background:rgba(11,15,26,0.9);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);gap:1rem;}
+.hamburger{display:none;width:36px;height:36px;border-radius:8px;background:var(--bg-card2);color:var(--text-secondary);font-size:1rem;align-items:center;justify-content:center;border:1px solid var(--border);}
+.topnav-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--text-primary);}
+.topnav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+.notif-btn{width:36px;height:36px;border-radius:8px;background:var(--bg-card2);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:.95rem;position:relative;border:1px solid var(--border);cursor:pointer;}
+.notif-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg-dark);}
+.avatar-mini{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff;letter-spacing:.05em;cursor:pointer;}
+.page-content{padding:1.5rem;max-width:1100px;}
+
+/* ===== GREETING & PROFILE ===== */
+.greeting-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.75rem;}
+.greeting-text{font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--text-primary);letter-spacing:-.02em;}
+.greeting-sub{color:var(--text-secondary);font-size:.9rem;}
+.date-chip{display:flex;align-items:center;gap:.4rem;padding:.4rem .9rem;background:var(--bg-card2);border:1px solid var(--border);border-radius:99px;font-size:.8rem;color:var(--text-secondary);}
+.date-chip i{color:var(--accent);}
+.profile-card{display:flex;align-items:center;gap:1.5rem;padding:1.4rem 1.5rem;margin-bottom:1.5rem;border-radius:var(--radius);background:linear-gradient(135deg,rgba(14,165,233,0.08),rgba(99,102,241,0.08));border:1px solid rgba(56,189,248,0.15);animation:fadeInUp .5s ease;flex-wrap:wrap;}
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 0 0 4px rgba(56,189,248,0.2);}
+.profile-info{flex:1;min-width:150px;}
+.profile-info h3{font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:.3rem;}
+.profile-info p{color:var(--text-secondary);font-size:.82rem;display:flex;align-items:center;gap:.4rem;}
+.profile-info p i{color:var(--accent);font-size:.75rem;}
+.profile-stats{display:flex;gap:1.5rem;border-left:1px solid var(--border);padding-left:1.5rem;flex-wrap:wrap;}
+.stat-item{text-align:center;}
+.stat-val{display:block;font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--accent);}
+.stat-label{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;}
+
+/* ===== DASHBOARD CARDS ===== */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.action-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.2rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-card);transition:all .25s;animation:fadeInUp .5s ease both;cursor:pointer;}
+.action-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+.card-blue{border-top:2px solid #38bdf8;}.card-blue:hover{box-shadow:0 12px 32px rgba(56,189,248,0.2);}
+.card-green{border-top:2px solid #34d399;}.card-green:hover{box-shadow:0 12px 32px rgba(52,211,153,0.2);}
+.card-orange{border-top:2px solid #fb923c;}.card-orange:hover{box-shadow:0 12px 32px rgba(251,146,60,0.2);}
+.card-purple{border-top:2px solid #a78bfa;}.card-purple:hover{box-shadow:0 12px 32px rgba(167,139,250,0.2);}
+.card-red{border-top:2px solid #f87171;}.card-red:hover{box-shadow:0 12px 32px rgba(248,113,113,0.2);}
+.card-teal{border-top:2px solid #2dd4bf;}.card-teal:hover{box-shadow:0 12px 32px rgba(45,212,191,0.2);}
+.card-icon-wrap{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.card-blue .card-icon-wrap{background:rgba(56,189,248,0.12);color:#38bdf8;}
+.card-green .card-icon-wrap{background:rgba(52,211,153,0.12);color:#34d399;}
+.card-orange .card-icon-wrap{background:rgba(251,146,60,0.12);color:#fb923c;}
+.card-purple .card-icon-wrap{background:rgba(167,139,250,0.12);color:#a78bfa;}
+.card-red .card-icon-wrap{background:rgba(248,113,113,0.12);color:#f87171;}
+.card-teal .card-icon-wrap{background:rgba(45,212,191,0.12);color:#2dd4bf;}
+.card-body-text{flex:1;}
+.card-title{display:block;font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--text-primary);}
+.card-sub{display:block;font-size:.78rem;color:var(--text-muted);margin-top:.1rem;}
+.card-arrow{color:var(--text-muted);font-size:.75rem;transition:transform .2s;}
+.action-card:hover .card-arrow{transform:translateX(4px);}
+.cards-grid .action-card:nth-child(1){animation-delay:.05s;}
+.cards-grid .action-card:nth-child(2){animation-delay:.1s;}
+.cards-grid .action-card:nth-child(3){animation-delay:.15s;}
+.cards-grid .action-card:nth-child(4){animation-delay:.2s;}
+.cards-grid .action-card:nth-child(5){animation-delay:.25s;}
+.cards-grid .action-card:nth-child(6){animation-delay:.3s;}
+.announcement-bar{display:flex;align-items:center;gap:.8rem;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.15);border-radius:var(--radius-sm);padding:.7rem 1rem;font-size:.85rem;overflow:hidden;}
+.ann-label{white-space:nowrap;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:.4rem;padding-right:.8rem;border-right:1px solid var(--border);flex-shrink:0;}
+.ann-ticker{color:var(--text-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+
+/* ===== ATTENDANCE ===== */
+.attendance-summary{display:flex;align-items:center;gap:2rem;padding:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap;animation:fadeInUp .5s ease;}
+.att-circle-wrap{position:relative;width:120px;height:120px;flex-shrink:0;}
+.att-ring{width:100%;height:100%;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--bg-card2);stroke-width:10;}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset 1.2s ease;}
+.att-center-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.att-percent{font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--text-primary);}
+.att-label-sm{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+.att-stats{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;min-width:200px;}
+.att-stat-item{display:flex;align-items:center;gap:.8rem;background:var(--bg-card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;}
+.att-stat-item i{font-size:1.2rem;}
+.att-icon-blue{color:var(--accent);}
+.att-icon-green{color:var(--green);}
+.att-icon-red{color:var(--red);}
+.att-icon-orange{color:var(--orange);}
+.att-stat-num{display:block;font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--text-primary);}
+.att-stat-lbl{display:block;font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+.att-status-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.2rem;border-radius:99px;font-size:.85rem;font-weight:700;margin-bottom:1rem;}
+.att-status-badge.safe{background:rgba(52,211,153,0.12);color:var(--green);border:1px solid rgba(52,211,153,0.3);}
+.att-status-badge.warning{background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.3);}
+.att-status-badge.danger{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
+.subject-att-list{display:flex;flex-direction:column;gap:.8rem;}
+.subject-att-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;animation:fadeInUp .4s ease both;}
+.subj-att-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem;}
+.subj-att-name{font-weight:600;color:var(--text-primary);font-size:.95rem;}
+.subj-att-percent{font-family:var(--font-display);font-weight:800;font-size:1rem;}
+.subj-att-meta{color:var(--text-muted);font-size:.78rem;}
+.progress-bar-wrap{height:8px;background:var(--bg-card2);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:99px;transition:width 1s ease;background:var(--grad-blue);}
+.progress-bar-fill.warning{background:linear-gradient(90deg,var(--orange),var(--yellow));}
+.progress-bar-fill.danger{background:linear-gradient(90deg,#7f1d1d,var(--red));}
+
+/* ===== RESULTS ===== */
+.result-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:1rem;}
+.result-choice-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.5rem;cursor:pointer;transition:all .25s;animation:fadeInUp .4s ease;}
+.result-choice-card:hover{transform:translateY(-4px);}
+.result-choice-card.card-green:hover{border-color:var(--green);box-shadow:0 12px 32px rgba(52,211,153,0.18);}
+.result-choice-card.card-blue:hover{border-color:var(--accent);box-shadow:0 12px 32px rgba(56,189,248,0.18);}
+.rc-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem;}
+.card-green .rc-icon{background:rgba(52,211,153,0.12);color:var(--green);}
+.card-blue .rc-icon{background:rgba(56,189,248,0.12);color:var(--accent);}
+.result-choice-card h3{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-bottom:.4rem;}
+.result-choice-card p{color:var(--text-secondary);font-size:.85rem;line-height:1.5;}
+.rc-badge{display:inline-block;margin-top:1rem;padding:.25rem .75rem;border-radius:99px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.card-green .rc-badge{background:rgba(52,211,153,0.12);color:var(--green);}
+.card-blue .rc-badge{background:rgba(56,189,248,0.12);color:var(--accent);}
+.ia-tabs,.sem-tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+.ia-tab,.sem-tab{padding:.5rem 1.2rem;border-radius:99px;border:1px solid var(--border);background:var(--bg-card2);color:var(--text-secondary);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.ia-tab.active,.sem-tab.active{background:rgba(56,189,248,0.12);color:var(--accent);border-color:var(--accent);}
+.ia-table-wrap,.sem-table-wrap{overflow-x:auto;border-radius:var(--radius);}
+table.marks-table{width:100%;border-collapse:collapse;background:var(--bg-card);border-radius:var(--radius);overflow:hidden;font-size:.88rem;animation:fadeIn .3s ease;}
+table.marks-table th{background:var(--bg-card2);color:var(--text-secondary);font-weight:700;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em;padding:.8rem 1rem;text-align:left;border-bottom:1px solid var(--border);}
+table.marks-table td{padding:.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-primary);}
+table.marks-table tr:last-child td{border-bottom:none;}
+table.marks-table tr:hover td{background:rgba(255,255,255,0.02);}
+.marks-score{font-family:var(--font-display);font-weight:700;font-size:1rem;}
+.marks-score.high{color:var(--green);}
+.marks-score.mid{color:var(--yellow);}
+.marks-score.low{color:var(--red);}
+.sem-summary-bar{display:flex;gap:1rem;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.5rem;margin-bottom:1rem;animation:fadeInUp .3s ease;}
+.sem-stat{text-align:center;flex:1;min-width:80px;}
+.sem-stat-val{display:block;font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--accent);}
+.sem-stat-lbl{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+
+/* ===== APPROVALS ===== */
+.approval-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:1rem;}
+.approval-choice-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.5rem;cursor:pointer;transition:all .25s;animation:fadeInUp .4s ease;}
+.approval-choice-card:hover{transform:translateY(-4px);}
+.approval-choice-card.card-orange:hover{border-color:var(--orange);box-shadow:0 12px 32px rgba(251,146,60,0.18);}
+.approval-choice-card.card-teal:hover{border-color:var(--teal);box-shadow:0 12px 32px rgba(45,212,191,0.18);}
+.ac-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;}
+.card-orange .ac-icon{background:rgba(251,146,60,0.12);color:var(--orange);}
+.card-teal .ac-icon{background:rgba(45,212,191,0.12);color:var(--teal);}
+.approval-choice-card h3{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-bottom:.4rem;}
+.approval-choice-card p{color:var(--text-secondary);font-size:.85rem;line-height:1.5;}
+.ac-count{display:inline-block;margin-top:.8rem;font-size:.8rem;font-weight:700;color:var(--text-muted);}
+.approval-filter-tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+.filter-tab{padding:.4rem 1rem;border-radius:99px;border:1px solid var(--border);background:var(--bg-card2);color:var(--text-secondary);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.filter-tab.active{background:rgba(56,189,248,0.12);color:var(--accent);border-color:var(--accent);}
+.approval-list{display:flex;flex-direction:column;gap:.8rem;}
+.approval-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;display:flex;align-items:flex-start;gap:1rem;animation:fadeInUp .3s ease both;transition:border-color .2s;}
+.approval-item:hover{border-color:rgba(255,255,255,0.12);}
+.approval-item-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.approval-item-icon.od{background:rgba(251,146,60,0.12);color:var(--orange);}
+.approval-item-icon.outpass{background:rgba(45,212,191,0.12);color:var(--teal);}
+.approval-item-body{flex:1;}
+.approval-item-title{font-weight:600;color:var(--text-primary);font-size:.92rem;margin-bottom:.25rem;}
+.approval-item-date{font-size:.78rem;color:var(--text-muted);margin-bottom:.35rem;display:flex;align-items:center;gap:.3rem;}
+.approval-item-reason{font-size:.82rem;color:var(--text-secondary);}
+.approval-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;flex-shrink:0;}
+.new-req-btn{display:flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:.82rem;font-weight:700;transition:opacity .2s,transform .2s;box-shadow:0 4px 14px rgba(56,189,248,0.3);margin-left:auto;}
+.new-req-btn:hover{opacity:.9;transform:translateY(-1px);}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);animation:fadeIn .2s ease;}
+.modal-card{width:100%;max-width:420px;border-radius:var(--radius);padding:0;overflow:hidden;animation:fadeInUp .3s ease;margin:1rem;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);}
+.modal-header h3{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text-primary);}
+.modal-header button{color:var(--text-muted);font-size:1.1rem;transition:color .2s;}
+.modal-header button:hover{color:var(--red);}
+.modal-body{padding:1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.modal-footer{display:flex;gap:.75rem;justify-content:flex-end;padding:1rem 1.5rem;border-top:1px solid var(--border);}
+.cancel-btn{padding:.55rem 1.2rem;border-radius:8px;background:var(--bg-card2);color:var(--text-secondary);border:1px solid var(--border);font-size:.88rem;font-weight:600;transition:all .2s;}
+.submit-btn{padding:.55rem 1.5rem;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:.88rem;font-weight:700;transition:all .2s;}
+
+/* ===== NOTES ===== */
+.notes-breadcrumb{display:flex;align-items:center;gap:.5rem;margin-bottom:1.2rem;font-size:.82rem;}
+.bc-item{color:var(--text-muted);cursor:pointer;transition:color .2s;}
+.bc-item:hover{color:var(--accent);}
+.bc-item.active{color:var(--text-primary);font-weight:600;}
+.bc-sep{color:var(--text-muted);}
+.subjects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;}
+.subject-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;cursor:pointer;transition:all .25s;animation:fadeInUp .4s ease both;text-align:center;}
+.subject-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 8px 24px rgba(56,189,248,0.12);}
+.subject-card-icon{width:52px;height:52px;border-radius:12px;background:rgba(56,189,248,0.1);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .8rem;}
+.subject-card:nth-child(2) .subject-card-icon{background:rgba(52,211,153,0.1);color:var(--green);}
+.subject-card:nth-child(3) .subject-card-icon{background:rgba(167,139,250,0.1);color:var(--purple);}
+.subject-card:nth-child(4) .subject-card-icon{background:rgba(251,146,60,0.1);color:var(--orange);}
+.subject-card:nth-child(5) .subject-card-icon{background:rgba(45,212,191,0.1);color:var(--teal);}
+.subject-card:nth-child(6) .subject-card-icon{background:rgba(248,113,113,0.1);color:var(--red);}
+.subject-card h4{font-family:var(--font-display);font-size:.9rem;font-weight:700;color:var(--text-primary);margin-bottom:.2rem;}
+.subject-card p{font-size:.75rem;color:var(--text-muted);}
+.units-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem;}
+.unit-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;cursor:pointer;transition:all .25s;animation:fadeInUp .3s ease both;display:flex;align-items:center;gap:.8rem;}
+.unit-card:hover{border-color:var(--accent);background:rgba(56,189,248,0.05);}
+.unit-card-num{width:40px;height:40px;border-radius:10px;background:rgba(56,189,248,0.1);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1rem;font-weight:800;flex-shrink:0;}
+.unit-card h4{font-size:.88rem;font-weight:600;color:var(--text-primary);}
+.unit-card p{font-size:.75rem;color:var(--text-muted);margin-top:.1rem;}
+.notes-file-list{display:flex;flex-direction:column;gap:.75rem;}
+.notes-file-item{display:flex;align-items:center;gap:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;transition:all .2s;}
+.notes-file-item:hover{border-color:var(--accent);}
+.file-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.file-icon.pdf{background:rgba(248,113,113,0.12);color:var(--red);}
+.file-icon.ppt{background:rgba(251,146,60,0.12);color:var(--orange);}
+.file-icon.notes{background:rgba(56,189,248,0.12);color:var(--accent);}
+.file-meta{flex:1;}
+.file-name{font-weight:600;color:var(--text-primary);font-size:.9rem;}
+.file-size{font-size:.75rem;color:var(--text-muted);margin-top:.1rem;}
+.file-dl-btn{display:flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:99px;background:rgba(56,189,248,0.1);color:var(--accent);font-size:.8rem;font-weight:700;border:1px solid rgba(56,189,248,0.2);transition:all .2s;cursor:pointer;}
+.file-dl-btn:hover{background:rgba(56,189,248,0.18);}
+
+/* ===== EVENTS ===== */
+.event-filter-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.evt-filter{display:flex;align-items:center;gap:.35rem;padding:.45rem 1rem;border-radius:99px;border:1px solid var(--border);background:var(--bg-card2);color:var(--text-secondary);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.evt-filter.active{background:rgba(56,189,248,0.12);color:var(--accent);border-color:var(--accent);}
+.featured-event{padding:1.5rem;margin-bottom:1.2rem;border-radius:var(--radius);animation:fadeInUp .4s ease;background:linear-gradient(135deg,rgba(14,165,233,0.12),rgba(99,102,241,0.12));border:1px solid rgba(56,189,248,0.2);}
+.featured-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .75rem;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:99px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;}
+.featured-event h3{font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--text-primary);margin-bottom:.4rem;}
+.featured-event p{color:var(--text-secondary);font-size:.88rem;line-height:1.5;}
+.featured-event-meta{display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap;}
+.feat-meta-item{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--text-muted);}
+.feat-meta-item i{color:var(--accent);}
+.register-btn{margin-top:1rem;display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.3rem;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:.85rem;font-weight:700;transition:all .2s;box-shadow:0 4px 14px rgba(56,189,248,0.3);cursor:pointer;border:none;}
+.register-btn:hover{opacity:.9;transform:translateY(-1px);}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.event-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;animation:fadeInUp .4s ease both;transition:all .25s;display:flex;flex-direction:column;}
+.event-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.event-card-type{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:99px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;align-self:flex-start;}
+.type-hackathon{background:rgba(56,189,248,0.12);color:var(--accent);}
+.type-fest{background:rgba(167,139,250,0.12);color:var(--purple);}
+.type-technical{background:rgba(52,211,153,0.12);color:var(--green);}
+.type-workshop{background:rgba(251,146,60,0.12);color:var(--orange);}
+.event-card h4{font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:.4rem;}
+.event-card p{color:var(--text-secondary);font-size:.82rem;line-height:1.5;flex:1;}
+.event-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted);flex-wrap:wrap;gap:.5rem;}
+.event-date{display:flex;align-items:center;gap:.3rem;}
+.event-date i{color:var(--accent);}
+.event-venue i{color:var(--teal);}
+.event-deadline{color:var(--yellow);display:flex;align-items:center;gap:.3rem;}
+
+/* ===== CALENDAR ===== */
+.cal-layout{display:grid;grid-template-columns:1fr 340px;gap:1.2rem;align-items:start;}
+.cal-main{padding:1.2rem;animation:fadeInUp .4s ease;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.cal-nav h3{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text-primary);}
+.cal-nav button{width:32px;height:32px;border-radius:8px;background:var(--bg-card2);border:1px solid var(--border);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;}
+.cal-nav button:hover{color:var(--accent);border-color:var(--accent);}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.cal-days-header span{text-align:center;font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:.4rem 0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;font-size:.82rem;color:var(--text-secondary);cursor:pointer;transition:all .2s;position:relative;min-height:40px;}
+.cal-day:hover{background:rgba(255,255,255,0.05);color:var(--text-primary);}
+.cal-day.empty{pointer-events:none;}
+.cal-day.today{background:rgba(56,189,248,0.15);color:var(--accent);font-weight:700;}
+.cal-day.today::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;background:var(--accent);border-radius:50%;}
+.cal-day.holiday{color:var(--red);}
+.cal-day.exam{color:var(--yellow);}
+.cal-day.ia{color:var(--orange);}
+.cal-day.event{color:var(--purple);}
+.cal-day .day-dot{width:4px;height:4px;border-radius:50%;position:absolute;bottom:4px;}
+.cal-day.holiday .day-dot{background:var(--red);}
+.cal-day.exam .day-dot{background:var(--yellow);}
+.cal-day.ia .day-dot{background:var(--orange);}
+.cal-day.event .day-dot{background:var(--purple);}
+.cal-day.selected{outline:2px solid var(--accent);outline-offset:-2px;}
+.cal-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.leg-item{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--text-muted);}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.leg-dot.holiday{background:var(--red);}
+.leg-dot.exam{background:var(--yellow);}
+.leg-dot.ia{background:var(--orange);}
+.leg-dot.event{background:var(--purple);}
+.leg-dot.today{background:var(--accent);}
+.cal-sidebar{animation:fadeInUp .5s ease;}
+.cal-sidebar-title{font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:.75rem;}
+.cal-filter-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem;}
+.cal-ftab{padding:.35rem .75rem;border-radius:99px;border:1px solid var(--border);background:var(--bg-card2);color:var(--text-secondary);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.cal-ftab.active{background:rgba(56,189,248,0.12);color:var(--accent);border-color:var(--accent);}
+.cal-events-list{display:flex;flex-direction:column;gap:.6rem;max-height:500px;overflow-y:auto;}
+.cal-event-item{background:var(--bg-card);border:1px solid var(--border);border-left-width:3px;border-radius:var(--radius-sm);padding:.75rem 1rem;animation:fadeInUp .3s ease;transition:all .2s;}
+.cal-event-item:hover{background:var(--bg-card2);}
+.cal-event-item.holiday{border-left-color:var(--red);}
+.cal-event-item.exam{border-left-color:var(--yellow);}
+.cal-event-item.ia{border-left-color:var(--orange);}
+.cal-event-item.event{border-left-color:var(--purple);}
+.cal-event-name{font-size:.85rem;font-weight:600;color:var(--text-primary);}
+.cal-event-date{font-size:.75rem;color:var(--text-muted);margin-top:.2rem;display:flex;align-items:center;gap:.3rem;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){.cal-layout{grid-template-columns:1fr;}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.show{display:block;}
+  .main-content{margin-left:0;}
+  .hamburger{display:flex;}
+  .profile-card{flex-direction:column;align-items:flex-start;}
+  .profile-stats{border-left:none;padding-left:0;border-top:1px solid var(--border);padding-top:1rem;width:100%;justify-content:space-around;}
+  .cards-grid{grid-template-columns:1fr;}
+  .page-content{padding:1rem;}
+  .attendance-summary{flex-direction:column;align-items:center;}
+  .att-stats{grid-template-columns:1fr 1fr;width:100%;}
+  .events-grid{grid-template-columns:1fr;}
+}
+@media(max-width:480px){.login-card{padding:2rem 1.25rem;}}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="loginPage">
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="login-wrapper">
+    <div class="login-card glass">
+      <div class="login-header">
+        <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h1 class="brand-name">Campus<span>Unified</span></h1>
+        <p class="brand-tagline">Your academic world, simplified.</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <div class="input-group">
+          <label><i class="fa-solid fa-id-card"></i> Roll Number</label>
+          <input type="text" id="rollNumber" placeholder="e.g. 21CS101" autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="password" placeholder="Enter your password"/>
+            <button type="button" class="toggle-pass" onclick="togglePassword()"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
+          </div>
+        </div>
+        <div class="login-options">
+          <label class="remember-me"><input type="checkbox"/><span>Remember me</span></label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader hidden"><i class="fa-solid fa-spinner fa-spin"></i></span>
+          <i class="fa-solid fa-arrow-right btn-arrow"></i>
+        </button>
+        <p class="login-error hidden" id="loginError"><i class="fa-solid fa-circle-exclamation"></i> Invalid roll number or password.</p>
+      </form>
+      <div class="demo-hint"><p>Demo: Roll <strong>21CS101</strong> · Pass <strong>student123</strong></p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="appShell" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-graduation-cap"></i><span>Campus<b>Unified</b></span></div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-item active" data-page="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-page="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></div>
+      <div class="nav-item" data-page="results"><i class="fa-solid fa-chart-bar"></i><span>Results</span></div>
+      <div class="nav-item" data-page="approvals"><i class="fa-solid fa-file-signature"></i><span>Approvals</span></div>
+      <div class="nav-item" data-page="notes"><i class="fa-solid fa-book-open"></i><span>Notes</span></div>
+      <div class="nav-item" data-page="events"><i class="fa-solid fa-calendar-star"></i><span>Events</span></div>
+      <div class="nav-item" data-page="calendar"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></div>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button></div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topnav">
+      <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div class="topnav-title" id="topnavTitle">Dashboard</div>
+      <div class="topnav-right">
+        <div class="notif-btn"><i class="fa-solid fa-bell"></i><span class="notif-dot"></span></div>
+        <div class="avatar-mini" id="avatarMini">--</div>
+      </div>
+    </header>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <div class="page-content" id="pg-dashboard">
+      <div class="greeting-row">
+        <div><h2 class="greeting-text" id="greetingText">Good Morning 👋</h2><p class="greeting-sub" id="greetingName">Welcome back!</p></div>
+        <div class="date-chip"><i class="fa-solid fa-calendar"></i><span id="todayDate"></span></div>
+      </div>
+      <div class="profile-card glass-card">
+        <div class="profile-avatar"><span id="avatarInitials">--</span></div>
+        <div class="profile-info">
+          <h3 id="profileName">Student Name</h3>
+          <p id="profileRoll"><i class="fa-solid fa-id-card"></i> --</p>
+          <p id="profileDept"><i class="fa-solid fa-building-columns"></i> --</p>
+          <p id="profilePeriod"><i class="fa-solid fa-calendar-alt"></i> --</p>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item"><span class="stat-val" id="statAttendance">--</span><span class="stat-label">Attendance</span></div>
+          <div class="stat-item"><span class="stat-val" id="statCGPA">--</span><span class="stat-label">CGPA</span></div>
+          <div class="stat-item"><span class="stat-val" id="statSem">--</span><span class="stat-label">Semester</span></div>
+        </div>
+      </div>
+      <h3 class="section-title">Quick Access</h3>
+      <div class="cards-grid">
+        <div class="action-card card-blue" onclick="navigateTo('attendance')"><div class="card-icon-wrap"><i class="fa-solid fa-calendar-check"></i></div><div class="card-body-text"><span class="card-title">Attendance</span><span class="card-sub">Track your presence</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+        <div class="action-card card-green" onclick="navigateTo('results')"><div class="card-icon-wrap"><i class="fa-solid fa-chart-bar"></i></div><div class="card-body-text"><span class="card-title">Results</span><span class="card-sub">Marks & GPA</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+        <div class="action-card card-orange" onclick="navigateTo('approvals')"><div class="card-icon-wrap"><i class="fa-solid fa-file-signature"></i></div><div class="card-body-text"><span class="card-title">Approvals</span><span class="card-sub">OD & Outpass</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+        <div class="action-card card-purple" onclick="navigateTo('notes')"><div class="card-icon-wrap"><i class="fa-solid fa-book-open"></i></div><div class="card-body-text"><span class="card-title">Notes</span><span class="card-sub">Study materials</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+        <div class="action-card card-red" onclick="navigateTo('events')"><div class="card-icon-wrap"><i class="fa-solid fa-calendar-star"></i></div><div class="card-body-text"><span class="card-title">Events</span><span class="card-sub">Fests & Hackathons</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+        <div class="action-card card-teal" onclick="navigateTo('calendar')"><div class="card-icon-wrap"><i class="fa-solid fa-calendar-days"></i></div><div class="card-body-text"><span class="card-title">Academic Calendar</span><span class="card-sub">Schedule & holidays</span></div><div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div></div>
+      </div>
+      <div class="announcement-bar"><span class="ann-label"><i class="fa-solid fa-bullhorn"></i> Notice</span><div class="ann-ticker" id="annTicker">Loading...</div></div>
+    </div>
+
+    <!-- ========== ATTENDANCE PAGE ========== -->
+    <div class="page-content hidden" id="pg-attendance">
+      <div class="greeting-row"><div><h2 class="greeting-text">Attendance Overview</h2><p class="greeting-sub">Track your academic presence</p></div></div>
+      <div class="attendance-summary glass-card">
+        <div class="att-circle-wrap">
+          <svg class="att-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fill" id="overallRing"/></svg>
+          <div class="att-center-text"><span class="att-percent" id="overallPercent">0%</span><span class="att-label-sm">Overall</span></div>
+        </div>
+        <div class="att-stats">
+          <div class="att-stat-item"><i class="fa-solid fa-calendar-days att-icon-blue"></i><div><span class="att-stat-num" id="totalDays">0</span><span class="att-stat-lbl">Total Days</span></div></div>
+          <div class="att-stat-item"><i class="fa-solid fa-circle-check att-icon-green"></i><div><span class="att-stat-num" id="presentDays">0</span><span class="att-stat-lbl">Days Present</span></div></div>
+          <div class="att-stat-item"><i class="fa-solid fa-circle-xmark att-icon-red"></i><div><span class="att-stat-num" id="absentDays">0</span><span class="att-stat-lbl">Days Absent</span></div></div>
+          <div class="att-stat-item"><i class="fa-solid fa-triangle-exclamation att-icon-orange"></i><div><span class="att-stat-num" id="neededDays">0</span><span class="att-stat-lbl">Need to Attend</span></div></div>
+        </div>
+      </div>
+      <div class="att-status-badge" id="attStatusBadge"></div>
+      <h3 class="section-title">Subject-wise Attendance</h3>
+      <div class="subject-att-list" id="subjectAttList"></div>
+    </div>
+
+    <!-- ========== RESULTS PAGE ========== -->
+    <div class="page-content hidden" id="pg-results">
+      <div class="greeting-row"><div><h2 class="greeting-text">Academic Results</h2><p class="greeting-sub">Your performance at a glance</p></div></div>
+      <div id="resultsHome">
+        <div class="result-choice-grid">
+          <div class="result-choice-card card-green" onclick="showResultSection('internals')"><div class="rc-icon"><i class="fa-solid fa-pen-to-square"></i></div><h3>Internal Assessment</h3><p>Subject-wise IA marks, CIE scores, and assignments</p><span class="rc-badge">IA Marks</span></div>
+          <div class="result-choice-card card-blue" onclick="showResultSection('semester')"><div class="rc-icon"><i class="fa-solid fa-graduation-cap"></i></div><h3>Semester Results</h3><p>End semester exam marks, GPA & SGPA</p><span class="rc-badge">Sem Results</span></div>
+        </div>
+      </div>
+      <div id="internalsSection" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="showResultSection('home')"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title">Internal Assessment Marks</h3></div>
+        <div class="ia-tabs"><button class="ia-tab active" onclick="switchIA(0,this)">IA - 1</button><button class="ia-tab" onclick="switchIA(1,this)">IA - 2</button><button class="ia-tab" onclick="switchIA(2,this)">IA - 3</button></div>
+        <div id="iaContent"></div>
+      </div>
+      <div id="semesterSection" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="showResultSection('home')"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title">Semester Results</h3></div>
+        <div class="sem-tabs" id="semTabs"></div>
+        <div id="semContent"></div>
+      </div>
+    </div>
+
+    <!-- ========== APPROVALS PAGE ========== -->
+    <div class="page-content hidden" id="pg-approvals">
+      <div class="greeting-row"><div><h2 class="greeting-text">Approvals</h2><p class="greeting-sub">Manage your OD and outpass requests</p></div></div>
+      <div id="approvalsHome">
+        <div class="approval-choice-grid">
+          <div class="approval-choice-card card-orange" onclick="showApproval('od')"><div class="ac-icon"><i class="fa-solid fa-briefcase"></i></div><h3>On-Duty Approval</h3><p>Track OD requests for events, internships, and official duties</p><div class="ac-count" id="odCount">-- Requests</div></div>
+          <div class="approval-choice-card card-teal" onclick="showApproval('outpass')"><div class="ac-icon"><i class="fa-solid fa-door-open"></i></div><h3>Outpass Approval</h3><p>Track leave and outpass requests from campus</p><div class="ac-count" id="outpassCount">-- Requests</div></div>
+        </div>
+      </div>
+      <div id="odSection" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="showApproval('home')"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title">On-Duty Requests</h3><button class="new-req-btn" onclick="showNewRequestModal('od')"><i class="fa-solid fa-plus"></i> New Request</button></div>
+        <div class="approval-filter-tabs"><button class="filter-tab active" onclick="filterApprovals('od','all',this)">All</button><button class="filter-tab" onclick="filterApprovals('od','Approved',this)">Approved</button><button class="filter-tab" onclick="filterApprovals('od','Pending',this)">Pending</button><button class="filter-tab" onclick="filterApprovals('od','Rejected',this)">Rejected</button></div>
+        <div id="odList"></div>
+      </div>
+      <div id="outpassSection" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="showApproval('home')"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title">Outpass Requests</h3><button class="new-req-btn" onclick="showNewRequestModal('outpass')"><i class="fa-solid fa-plus"></i> New Request</button></div>
+        <div class="approval-filter-tabs"><button class="filter-tab active" onclick="filterApprovals('outpass','all',this)">All</button><button class="filter-tab" onclick="filterApprovals('outpass','Approved',this)">Approved</button><button class="filter-tab" onclick="filterApprovals('outpass','Pending',this)">Pending</button><button class="filter-tab" onclick="filterApprovals('outpass','Rejected',this)">Rejected</button></div>
+        <div id="outpassList"></div>
+      </div>
+    </div>
+
+    <!-- ========== NOTES PAGE ========== -->
+    <div class="page-content hidden" id="pg-notes">
+      <div class="notes-breadcrumb" id="notesBreadcrumb"><span class="bc-item active">Subjects</span></div>
+      <div id="notesStep1">
+        <div class="greeting-row"><div><h2 class="greeting-text">Study Notes</h2><p class="greeting-sub">Select a subject to explore</p></div></div>
+        <div class="subjects-grid" id="subjectsGrid"></div>
+      </div>
+      <div id="notesStep2" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="notesGoBack(1)"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title" id="selectedSubjectName"></h3></div>
+        <div class="units-grid" id="unitsGrid"></div>
+      </div>
+      <div id="notesStep3" class="hidden">
+        <div class="back-row"><button class="back-btn" onclick="notesGoBack(2)"><i class="fa-solid fa-arrow-left"></i> Back</button><h3 class="section-title" id="selectedUnitName"></h3></div>
+        <div id="notesContentArea"></div>
+      </div>
+    </div>
+
+    <!-- ========== EVENTS PAGE ========== -->
+    <div class="page-content hidden" id="pg-events">
+      <div class="greeting-row"><div><h2 class="greeting-text">Campus Events</h2><p class="greeting-sub">Stay updated with everything happening on campus</p></div></div>
+      <div class="event-filter-row">
+        <button class="evt-filter active" onclick="filterEvents('all',this)"><i class="fa-solid fa-grid-2"></i> All</button>
+        <button class="evt-filter" onclick="filterEvents('hackathon',this)"><i class="fa-solid fa-code"></i> Hackathons</button>
+        <button class="evt-filter" onclick="filterEvents('fest',this)"><i class="fa-solid fa-music"></i> Fests</button>
+        <button class="evt-filter" onclick="filterEvents('technical',this)"><i class="fa-solid fa-microchip"></i> Technical</button>
+        <button class="evt-filter" onclick="filterEvents('workshop',this)"><i class="fa-solid fa-chalkboard-teacher"></i> Workshops</button>
+      </div>
+      <div class="featured-event glass-card" id="featuredEvent"></div>
+      <div class="events-grid" id="eventsGrid"></div>
+    </div>
+
+    <!-- ========== CALENDAR PAGE ========== -->
+    <div class="page-content hidden" id="pg-calendar">
+      <div class="greeting-row"><div><h2 class="greeting-text">Academic Calendar</h2><p class="greeting-sub">Semester schedule, exams & holidays</p></div></div>
+      <div class="cal-layout">
+        <div class="cal-main glass-card">
+          <div class="cal-nav">
+            <button onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <h3 id="calMonthYear">Month Year</h3>
+            <button onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div class="cal-days-header"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span class="leg-item"><span class="leg-dot holiday"></span>Holiday</span>
+            <span class="leg-item"><span class="leg-dot exam"></span>Exam</span>
+            <span class="leg-item"><span class="leg-dot ia"></span>IA</span>
+            <span class="leg-item"><span class="leg-dot event"></span>Event</span>
+            <span class="leg-item"><span class="leg-dot today"></span>Today</span>
+          </div>
+        </div>
+        <div class="cal-sidebar">
+          <h4 class="cal-sidebar-title">Upcoming Schedule</h4>
+          <div class="cal-filter-tabs">
+            <button class="cal-ftab active" onclick="filterCalEvents('all',this)">All</button>
+            <button class="cal-ftab" onclick="filterCalEvents('holiday',this)">Holidays</button>
+            <button class="cal-ftab" onclick="filterCalEvents('exam',this)">Exams</button>
+            <button class="cal-ftab" onclick="filterCalEvents('ia',this)">IA</button>
+            <button class="cal-ftab" onclick="filterCalEvents('event',this)">Events</button>
+          </div>
+          <div class="cal-events-list" id="calEventsList"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- APPROVAL MODAL -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal-card glass-card">
+    <div class="modal-header"><h3 id="modalTitle">New Request</h3><button onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="input-group"><label>Date</label><input type="date" id="reqDate"/></div>
+      <div class="input-group"><label>Reason</label><textarea id="reqReason" rows="3" placeholder="Enter reason..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="cancel-btn" onclick="closeModal()">Cancel</button><button class="submit-btn" onclick="submitRequest()">Submit Request</button></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   ALL DATA
+===================================================== */
+const STUDENTS={"21CS101":{password:"student123",name:"Arjun Krishnamurthy",roll:"21CS101",department:"Computer Science & Engineering",period:"III Year — VI Semester · 2023-24",semester:6,cgpa:"8.74",avatarInitials:"AK"},"21EC202":{password:"ec2024",name:"Priya Meenakshisundaram",roll:"21EC202",department:"Electronics & Communication Engineering",period:"III Year — VI Semester · 2023-24",semester:6,cgpa:"9.12",avatarInitials:"PM"}};
+const ANNOUNCEMENTS=["📢 Internal Assessment 3 starts from April 10, 2024 — prepare accordingly.","🎓 Final semester project submission deadline: April 25, 2024.","🏖️ Summer vacation begins May 6, 2024 — classes end May 3.","📋 Fee payment last date for next semester: April 30, 2024.","🏆 Intra-college coding contest on April 5 — register at the department office."];
+const ATTENDANCE_DATA={totalDays:92,presentDays:78,subjects:[{name:"Data Structures & Algorithms",code:"CS601",total:52,present:48},{name:"Operating Systems",code:"CS602",total:48,present:40},{name:"Database Management Systems",code:"CS603",total:50,present:45},{name:"Computer Networks",code:"CS604",total:46,present:35},{name:"Software Engineering",code:"CS605",total:40,present:38},{name:"Web Technologies Lab",code:"CS606L",total:30,present:28}]};
+const IA_MARKS=[[{subject:"Data Structures & Algorithms",code:"CS601",max:50,obtained:44},{subject:"Operating Systems",code:"CS602",max:50,obtained:38},{subject:"Database Management Systems",code:"CS603",max:50,obtained:46},{subject:"Computer Networks",code:"CS604",max:50,obtained:32},{subject:"Software Engineering",code:"CS605",max:50,obtained:41}],[{subject:"Data Structures & Algorithms",code:"CS601",max:50,obtained:47},{subject:"Operating Systems",code:"CS602",max:50,obtained:42},{subject:"Database Management Systems",code:"CS603",max:50,obtained:44},{subject:"Computer Networks",code:"CS604",max:50,obtained:38},{subject:"Software Engineering",code:"CS605",max:50,obtained:43}],[{subject:"Data Structures & Algorithms",code:"CS601",max:50,obtained:null},{subject:"Operating Systems",code:"CS602",max:50,obtained:null},{subject:"Database Management Systems",code:"CS603",max:50,obtained:null},{subject:"Computer Networks",code:"CS604",max:50,obtained:null},{subject:"Software Engineering",code:"CS605",max:50,obtained:null}]];
+const SEMESTER_RESULTS=[{sem:"Semester I",sgpa:"8.2",gpa:"8.2",subjects:[{name:"Engineering Mathematics I",code:"MA101",credits:4,grade:"A",gradePoints:9},{name:"Engineering Physics",code:"PH101",credits:3,grade:"B+",gradePoints:8},{name:"Engineering Chemistry",code:"CH101",credits:3,grade:"A",gradePoints:9},{name:"Basics of Programming",code:"CS101",credits:4,grade:"O",gradePoints:10},{name:"Engineering Graphics",code:"ME101",credits:2,grade:"B",gradePoints:7}]},{sem:"Semester II",sgpa:"8.5",gpa:"8.35",subjects:[{name:"Engineering Mathematics II",code:"MA201",credits:4,grade:"A",gradePoints:9},{name:"Data Structures",code:"CS201",credits:4,grade:"O",gradePoints:10},{name:"Digital Electronics",code:"EC201",credits:3,grade:"A+",gradePoints:9},{name:"Communication Skills",code:"HS201",credits:2,grade:"B+",gradePoints:8},{name:"Programming Lab",code:"CS202L",credits:2,grade:"O",gradePoints:10}]},{sem:"Semester III",sgpa:"8.9",gpa:"8.53",subjects:[{name:"Discrete Mathematics",code:"MA301",credits:4,grade:"A+",gradePoints:9},{name:"Object Oriented Programming",code:"CS301",credits:4,grade:"O",gradePoints:10},{name:"Computer Organization",code:"CS302",credits:3,grade:"A",gradePoints:9},{name:"Probability & Statistics",code:"MA302",credits:3,grade:"A",gradePoints:9},{name:"OOP Lab",code:"CS303L",credits:2,grade:"O",gradePoints:10}]},{sem:"Semester IV",sgpa:"8.6",gpa:"8.55",subjects:[{name:"Design & Analysis of Algorithms",code:"CS401",credits:4,grade:"A",gradePoints:9},{name:"Theory of Computation",code:"CS402",credits:3,grade:"B+",gradePoints:8},{name:"Microprocessors",code:"CS403",credits:3,grade:"A",gradePoints:9},{name:"Database Systems",code:"CS404",credits:4,grade:"O",gradePoints:10},{name:"DBMS Lab",code:"CS405L",credits:2,grade:"O",gradePoints:10}]},{sem:"Semester V",sgpa:"8.8",gpa:"8.6",subjects:[{name:"Operating Systems",code:"CS501",credits:4,grade:"A+",gradePoints:9},{name:"Computer Networks",code:"CS502",credits:4,grade:"A",gradePoints:9},{name:"Software Engineering",code:"CS503",credits:3,grade:"O",gradePoints:10},{name:"Compiler Design",code:"CS504",credits:3,grade:"A",gradePoints:9},{name:"Networks Lab",code:"CS505L",credits:2,grade:"O",gradePoints:10}]}];
+let odData=[{id:"od1",title:"TCS Hackathon",date:"2024-03-15",reason:"Participating in TCS CodeVita Hackathon, Zone 2 qualifier round",status:"Approved",approvedBy:"Dr. P. Rajan"},{id:"od2",title:"IEEE Technical Symposium",date:"2024-02-28",reason:"Presenting paper at ISTE National Conference on Emerging Technologies",status:"Approved",approvedBy:"Dr. K. Vijayalakshmi"},{id:"od3",title:"Internship Interview",date:"2024-03-22",reason:"Campus interview at Zoho Corporation for internship position",status:"Pending",approvedBy:null},{id:"od4",title:"Sports Day Practice",date:"2024-04-01",reason:"Inter-college cricket tournament representation",status:"Rejected",approvedBy:"Dr. P. Rajan",rejectReason:"Clashes with IA exam schedule"},{id:"od5",title:"Coding Workshop",date:"2024-04-10",reason:"Full-day competitive programming workshop at IIT Madras",status:"Pending",approvedBy:null}];
+let outpassData=[{id:"op1",title:"Medical Appointment",date:"2024-03-08",reason:"Orthopedic consultation at Government General Hospital — follow up",status:"Approved",approvedBy:"Hostel Warden"},{id:"op2",title:"Family Function",date:"2024-03-18",reason:"Sister's engagement ceremony in Coimbatore (2 days)",status:"Approved",approvedBy:"Hostel Warden"},{id:"op3",title:"Personal Work",date:"2024-04-05",reason:"Bank documentation and passport renewal work at district headquarters",status:"Pending",approvedBy:null},{id:"op4",title:"Weekend Home Visit",date:"2024-03-30",reason:"Monthly home visit — family emergency",status:"Rejected",approvedBy:"Hostel Warden",rejectReason:"Exam period — not permitted"}];
+const NOTES_DATA=[{id:"cs601",subject:"Data Structures & Algorithms",code:"CS601",icon:"fa-diagram-project",units:[{id:"u1",name:"Unit 1",title:"Introduction to Data Structures",topics:"Arrays, Linked Lists, Stacks, Queues",files:[{name:"Unit 1 - Complete Notes",type:"pdf",size:"2.4 MB"},{name:"Unit 1 - Lecture Slides",type:"ppt",size:"1.1 MB"}]},{id:"u2",name:"Unit 2",title:"Trees & Graphs",topics:"BST, AVL Trees, Graph Traversal, Shortest Path",files:[{name:"Unit 2 - Trees Notes",type:"pdf",size:"3.1 MB"},{name:"Unit 2 - Graph Algorithms",type:"notes",size:"980 KB"}]},{id:"u3",name:"Unit 3",title:"Sorting & Searching",topics:"QuickSort, MergeSort, HeapSort, Binary Search",files:[{name:"Unit 3 - Sorting Algorithms",type:"pdf",size:"1.8 MB"},{name:"Unit 3 - Complexity Analysis",type:"pdf",size:"750 KB"}]},{id:"u4",name:"Unit 4",title:"Hashing & Advanced Structures",topics:"Hash Tables, Tries, Segment Trees, Fenwick Trees",files:[{name:"Unit 4 - Hashing Notes",type:"pdf",size:"1.5 MB"}]},{id:"u5",name:"Unit 5",title:"Dynamic Programming & Greedy",topics:"DP fundamentals, Greedy algorithms, Backtracking",files:[{name:"Unit 5 - DP Notes",type:"pdf",size:"2.2 MB"},{name:"Unit 5 - Problem Set",type:"notes",size:"640 KB"}]}]},{id:"cs602",subject:"Operating Systems",code:"CS602",icon:"fa-server",units:[{id:"u1",name:"Unit 1",title:"OS Fundamentals",topics:"Process management, Scheduling",files:[{name:"Unit 1 - OS Intro",type:"pdf",size:"1.9 MB"}]},{id:"u2",name:"Unit 2",title:"Memory Management",topics:"Paging, Segmentation, Virtual Memory",files:[{name:"Unit 2 - Memory Notes",type:"pdf",size:"2.4 MB"}]},{id:"u3",name:"Unit 3",title:"File Systems",topics:"File allocation, Directory, I/O",files:[{name:"Unit 3 - File Systems",type:"pdf",size:"1.6 MB"}]},{id:"u4",name:"Unit 4",title:"Deadlocks & Synchronization",topics:"Mutex, Semaphores, Deadlock prevention",files:[{name:"Unit 4 - Sync Notes",type:"pdf",size:"1.3 MB"}]}]},{id:"cs603",subject:"Database Management Systems",code:"CS603",icon:"fa-database",units:[{id:"u1",name:"Unit 1",title:"ER Model & Relational Algebra",topics:"Entity-Relationship, Normalization",files:[{name:"Unit 1 - ER Notes",type:"pdf",size:"2.1 MB"}]},{id:"u2",name:"Unit 2",title:"SQL & Queries",topics:"DDL, DML, Joins, Subqueries",files:[{name:"Unit 2 - SQL Notes",type:"pdf",size:"3.2 MB"},{name:"SQL Practice Problems",type:"notes",size:"1.1 MB"}]},{id:"u3",name:"Unit 3",title:"Transactions & Concurrency",topics:"ACID, Locking, Isolation levels",files:[{name:"Unit 3 - Transactions",type:"pdf",size:"1.7 MB"}]}]},{id:"cs604",subject:"Computer Networks",code:"CS604",icon:"fa-network-wired",units:[{id:"u1",name:"Unit 1",title:"Network Fundamentals",topics:"OSI Model, TCP/IP, Protocols",files:[{name:"Unit 1 - Networking Basics",type:"pdf",size:"2.3 MB"}]},{id:"u2",name:"Unit 2",title:"Data Link Layer",topics:"Framing, Error detection, MAC",files:[{name:"Unit 2 - DLL Notes",type:"pdf",size:"1.8 MB"}]},{id:"u3",name:"Unit 3",title:"Network Layer",topics:"IP Addressing, Routing algorithms",files:[{name:"Unit 3 - Network Layer",type:"pdf",size:"2.0 MB"}]}]},{id:"cs605",subject:"Software Engineering",code:"CS605",icon:"fa-code-branch",units:[{id:"u1",name:"Unit 1",title:"SDLC & Requirements",topics:"Waterfall, Agile, SRS document",files:[{name:"Unit 1 - SDLC Notes",type:"pdf",size:"1.5 MB"}]},{id:"u2",name:"Unit 2",title:"UML & Design Patterns",topics:"Class diagrams, Sequence, Design patterns",files:[{name:"Unit 2 - UML Guide",type:"pdf",size:"2.8 MB"}]},{id:"u3",name:"Unit 3",title:"Testing & Quality",topics:"Unit testing, Integration, Coverage",files:[{name:"Unit 3 - Testing Notes",type:"pdf",size:"1.4 MB"}]}]},{id:"cs606l",subject:"Web Technologies Lab",code:"CS606L",icon:"fa-globe",units:[{id:"u1",name:"Cycle 1",title:"HTML, CSS & JavaScript Basics",topics:"Forms, Selectors, DOM Manipulation",files:[{name:"Cycle 1 - Lab Manual",type:"pdf",size:"1.2 MB"}]},{id:"u2",name:"Cycle 2",title:"Frameworks & Databases",topics:"React basics, Node.js, MongoDB",files:[{name:"Cycle 2 - Lab Manual",type:"pdf",size:"1.6 MB"}]}]}];
+const EVENTS_DATA=[{id:"ev1",type:"hackathon",title:"HackMatrix 2024",description:"36-hour national hackathon open to all engineering students. Build solutions for smart cities. ₹1,50,000 in prizes.",date:"2024-04-12",venue:"Main Auditorium, Block A",deadline:"2024-04-05",featured:true,registrationOpen:true},{id:"ev2",type:"fest",title:"Techno Cultural Fest — PRAKRITI '24",description:"Three-day inter-college cultural extravaganza featuring dance, drama, music, and technical events with 2000+ participants expected.",date:"2024-04-18",venue:"College Ground & Auditorium",deadline:"2024-04-10",featured:false,registrationOpen:true},{id:"ev3",type:"technical",title:"IEEE Technical Symposium",description:"Paper presentations, project expos, and keynote talks by industry experts in AI/ML, IoT and embedded systems.",date:"2024-04-06",venue:"Seminar Hall, ECE Block",deadline:"2024-04-01",featured:false,registrationOpen:true},{id:"ev4",type:"workshop",title:"Full Stack Development Bootcamp",description:"Intensive 2-day workshop covering React, Node.js, and MongoDB. Certification provided. Conducted by industry experts from Zoho.",date:"2024-04-20",venue:"CS Lab 3, IT Block",deadline:"2024-04-15",featured:false,registrationOpen:true},{id:"ev5",type:"hackathon",title:"Smart India Hackathon — Nodal Centre",description:"SIH 2024 nodal round. Submit problem statements and register your teams. National finals in June.",date:"2024-05-02",venue:"Central Computer Centre",deadline:"2024-04-20",featured:false,registrationOpen:true},{id:"ev6",type:"workshop",title:"Machine Learning with Python",description:"Hands-on ML workshop — scikit-learn, pandas, neural networks, model deployment on cloud. 1-day intensive session.",date:"2024-04-25",venue:"AI Lab, IT Block",deadline:"2024-04-22",featured:false,registrationOpen:true},{id:"ev7",type:"technical",title:"Project Expo & Demo Day",description:"Showcase your final year project. Best projects selected for state-level competition. Industry jury evaluation.",date:"2024-04-28",venue:"All Blocks",deadline:"2024-04-21",featured:false,registrationOpen:true},{id:"ev8",type:"fest",title:"Sports Day 2024",description:"Annual inter-department sports meet. Events: cricket, football, volleyball, badminton, athletics, chess, carrom.",date:"2024-04-03",venue:"Sports Complex",deadline:"2024-03-30",featured:false,registrationOpen:false}];
+const CALENDAR_EVENTS=[{date:"2024-04-14",type:"holiday",title:"Tamil New Year / Dr. Ambedkar Jayanti"},{date:"2024-04-17",type:"holiday",title:"Good Friday"},{date:"2024-05-01",type:"holiday",title:"International Workers Day"},{date:"2024-04-21",type:"holiday",title:"College Foundation Day"},{date:"2024-04-22",type:"exam",title:"End Semester Exam Begins (Theory)"},{date:"2024-04-23",type:"exam",title:"CS601 — Data Structures & Algorithms"},{date:"2024-04-24",type:"exam",title:"CS602 — Operating Systems"},{date:"2024-04-25",type:"exam",title:"CS603 — Database Management Systems"},{date:"2024-04-26",type:"exam",title:"CS604 — Computer Networks"},{date:"2024-04-29",type:"exam",title:"CS605 — Software Engineering"},{date:"2024-04-30",type:"exam",title:"Elective Exam"},{date:"2024-04-08",type:"ia",title:"Internal Assessment 3 — CS601 & CS602"},{date:"2024-04-09",type:"ia",title:"Internal Assessment 3 — CS603 & CS604"},{date:"2024-04-10",type:"ia",title:"Internal Assessment 3 — CS605"},{date:"2024-04-03",type:"event",title:"Sports Day 2024"},{date:"2024-04-06",type:"event",title:"IEEE Technical Symposium"},{date:"2024-04-12",type:"event",title:"HackMatrix 2024"},{date:"2024-04-18",type:"event",title:"PRAKRITI Cultural Fest Day 1"},{date:"2024-04-19",type:"event",title:"PRAKRITI Cultural Fest Day 2"},{date:"2024-04-20",type:"event",title:"Full Stack Bootcamp / PRAKRITI Day 3"},{date:"2024-04-25",type:"event",title:"ML Workshop"},{date:"2024-04-28",type:"event",title:"Project Expo & Demo Day"},{date:"2024-05-02",type:"event",title:"SIH Nodal Hackathon"}];
+
+/* =====================================================
+   AUTH & ROUTING
+===================================================== */
+let currentUser=null;
+let currentPage='dashboard';
+let currentApprovalType=null;
+let selectedSubject=null;
+let calYear=2024,calMonth=3;
+
+function setSession(u){sessionStorage.setItem('cup_user',JSON.stringify(u));}
+function getSession(){const s=sessionStorage.getItem('cup_user');return s?JSON.parse(s):null;}
+function clearSession(){sessionStorage.removeItem('cup_user');}
+
+function logout(){clearSession();location.reload();}
+function togglePassword(){const i=document.getElementById('password'),e=document.getElementById('eyeIcon');if(i.type==='password'){i.type='text';e.className='fa-solid fa-eye-slash';}else{i.type='password';e.className='fa-solid fa-eye';}}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show');}
+
+function navigateTo(page){
+  document.querySelectorAll('.page-content').forEach(p=>p.classList.add('hidden'));
+  document.getElementById('pg-'+page).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n=>{n.classList.toggle('active',n.dataset.page===page);});
+  const titles={dashboard:'Dashboard',attendance:'Attendance',results:'Results',approvals:'Approvals',notes:'Notes',events:'Events',calendar:'Academic Calendar'};
+  document.getElementById('topnavTitle').textContent=titles[page]||page;
+  currentPage=page;
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+  // Init page
+  if(page==='attendance') initAttendance();
+  if(page==='results') initResults();
+  if(page==='approvals') initApprovals();
+  if(page==='notes') initNotes();
+  if(page==='events') initEvents();
+  if(page==='calendar') initCalendar();
+}
+
+// Sidebar nav clicks
+document.getElementById('sidebarNav').addEventListener('click',function(e){
+  const item=e.target.closest('.nav-item');
+  if(item&&item.dataset.page) navigateTo(item.dataset.page);
+});
+
+/* =====================================================
+   LOGIN
+===================================================== */
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const roll=document.getElementById('rollNumber').value.trim().toUpperCase();
+  const pass=document.getElementById('password').value.trim();
+  const errEl=document.getElementById('loginError');
+  const btnText=document.querySelector('.btn-text');
+  const btnLoader=document.querySelector('.btn-loader');
+  btnText.classList.add('hidden');btnLoader.classList.remove('hidden');
+  document.getElementById('loginBtn').disabled=true;
+  setTimeout(()=>{
+    const student=STUDENTS[roll];
+    if(student&&student.password===pass){
+      setSession(student);currentUser=student;
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      initDashboard();
+    }else{
+      errEl.classList.remove('hidden');
+      btnText.classList.remove('hidden');btnLoader.classList.add('hidden');
+      document.getElementById('loginBtn').disabled=false;
+      document.getElementById('loginForm').classList.add('shake');
+      setTimeout(()=>document.getElementById('loginForm').classList.remove('shake'),400);
+    }
+  },800);
+});
+
+// Auto-login if session exists
+window.addEventListener('DOMContentLoaded',()=>{
+  const u=getSession();
+  if(u){
+    currentUser=u;
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    initDashboard();
+  }
+});
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+function initDashboard(){
+  const user=currentUser;
+  const initials=user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('avatarInitials').textContent=initials;
+  document.getElementById('avatarMini').textContent=initials;
+  const hour=new Date().getHours();
+  let greet=hour<12?'Good Morning':hour<17?'Good Afternoon':'Good Evening';
+  document.getElementById('greetingText').textContent=greet+' 👋';
+  document.getElementById('greetingName').textContent='Welcome back, '+user.name.split(' ')[0]+'!';
+  document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('profileName').textContent=user.name;
+  document.getElementById('profileRoll').innerHTML=`<i class="fa-solid fa-id-card"></i> ${user.roll}`;
+  document.getElementById('profileDept').innerHTML=`<i class="fa-solid fa-building-columns"></i> ${user.department}`;
+  document.getElementById('profilePeriod').innerHTML=`<i class="fa-solid fa-calendar-alt"></i> ${user.period}`;
+  const att=ATTENDANCE_DATA,pct=Math.round((att.presentDays/att.totalDays)*100);
+  document.getElementById('statAttendance').textContent=pct+'%';
+  document.getElementById('statCGPA').textContent=user.cgpa;
+  document.getElementById('statSem').textContent='Sem '+user.semester;
+  let annIdx=0;
+  const ticker=document.getElementById('annTicker');
+  ticker.style.transition='opacity .3s';
+  function rotateTicker(){ticker.style.opacity=0;setTimeout(()=>{ticker.textContent=ANNOUNCEMENTS[annIdx];ticker.style.opacity=1;annIdx=(annIdx+1)%ANNOUNCEMENTS.length;},300);}
+  rotateTicker();setInterval(rotateTicker,4000);
+}
+
+/* =====================================================
+   ATTENDANCE
+===================================================== */
+let attInited=false;
+function initAttendance(){
+  if(attInited)return;attInited=true;
+  const att=ATTENDANCE_DATA,present=att.presentDays,total=att.totalDays,absent=total-present,pct=Math.round((present/total)*100);
+  document.getElementById('overallPercent').textContent=pct+'%';
+  document.getElementById('totalDays').textContent=total;
+  document.getElementById('presentDays').textContent=present;
+  document.getElementById('absentDays').textContent=absent;
+  let needed=pct<75?Math.ceil((0.75*total-present)/0.25):0;
+  document.getElementById('neededDays').textContent=needed>0?needed:'—';
+  const ring=document.getElementById('overallRing');
+  const circ=2*Math.PI*50;
+  ring.style.stroke=pct>=75?'var(--green)':pct>=65?'var(--yellow)':'var(--red)';
+  setTimeout(()=>{ring.style.strokeDashoffset=circ-(pct/100)*circ;},200);
+  const badge=document.getElementById('attStatusBadge');
+  if(pct>=85){badge.className='att-status-badge safe';badge.innerHTML='<i class="fa-solid fa-circle-check"></i> Excellent — You\'re safe. Keep it up!';}
+  else if(pct>=75){badge.className='att-status-badge safe';badge.innerHTML='<i class="fa-solid fa-circle-check"></i> Safe — Attendance is above 75%.';}
+  else if(pct>=65){badge.className='att-status-badge warning';badge.innerHTML=`<i class="fa-solid fa-triangle-exclamation"></i> Warning — Attend ${needed} more consecutive days to reach 75%.`;}
+  else{badge.className='att-status-badge danger';badge.innerHTML='<i class="fa-solid fa-circle-xmark"></i> Critical — Below 65%. Please meet your HOD immediately.';}
+  const list=document.getElementById('subjectAttList');
+  att.subjects.forEach((s,i)=>{
+    const sp=Math.round((s.present/s.total)*100);
+    let cc='',color='var(--green)';
+    if(sp<65){cc='danger';color='var(--red)';}else if(sp<75){cc='warning';color='var(--yellow)';}
+    const card=document.createElement('div');card.className='subject-att-card';card.style.animationDelay=(i*.08)+'s';
+    card.innerHTML=`<div class="subj-att-header"><div><div class="subj-att-name">${s.name}</div><div class="subj-att-meta">${s.code} · ${s.present}/${s.total} classes</div></div><div class="subj-att-percent" style="color:${color}">${sp}%</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill ${cc}" id="bar-${i}" style="width:0%"></div></div>`;
+    list.appendChild(card);
+    setTimeout(()=>{document.getElementById('bar-'+i).style.width=sp+'%';},300+i*80);
+  });
+}
+
+/* =====================================================
+   RESULTS
+===================================================== */
+let resultsInited=false;
+function initResults(){
+  if(resultsInited)return;resultsInited=true;
+  const tabs=document.getElementById('semTabs');
+  SEMESTER_RESULTS.forEach((s,i)=>{
+    const btn=document.createElement('button');btn.className='sem-tab'+(i===0?' active':'');btn.textContent='Sem '+(i+1);
+    btn.onclick=()=>{document.querySelectorAll('.sem-tab').forEach((t,ti)=>t.classList.toggle('active',ti===i));renderSemester(i);};
+    tabs.appendChild(btn);
+  });
+}
+function showResultSection(s){
+  document.getElementById('resultsHome').classList.add('hidden');
+  document.getElementById('internalsSection').classList.add('hidden');
+  document.getElementById('semesterSection').classList.add('hidden');
+  if(s==='home') document.getElementById('resultsHome').classList.remove('hidden');
+  else if(s==='internals'){document.getElementById('internalsSection').classList.remove('hidden');renderIA(0);}
+  else if(s==='semester'){document.getElementById('semesterSection').classList.remove('hidden');renderSemester(0);}
+}
+function switchIA(idx,btn){
+  document.querySelectorAll('.ia-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');renderIA(idx);
+}
+function renderIA(idx){
+  const marks=IA_MARKS[idx],content=document.getElementById('iaContent');content.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='ia-table-wrap';
+  const table=document.createElement('table');table.className='marks-table';
+  table.innerHTML=`<thead><tr><th>#</th><th>Subject</th><th>Code</th><th>Max</th><th>Obtained</th><th>Status</th></tr></thead><tbody id="iaBody"></tbody>`;
+  wrap.appendChild(table);content.appendChild(wrap);
+  const tbody=table.querySelector('#iaBody');
+  marks.forEach((m,i)=>{
+    const tr=document.createElement('tr');
+    const ob=m.obtained!==null?m.obtained:'—';let sc='',st=`<span class="badge badge-pending">Not Conducted</span>`;
+    if(m.obtained!==null){const p=(m.obtained/m.max)*100;if(p>=80){sc='high';st=`<span class="badge badge-approved">Excellent</span>`;}else if(p>=60){sc='mid';st=`<span class="badge badge-pending">Average</span>`;}else{sc='low';st=`<span class="badge badge-rejected">Below Avg</span>`;}}
+    tr.innerHTML=`<td>${i+1}</td><td>${m.subject}</td><td><code style="color:var(--text-muted);font-size:.8rem">${m.code}</code></td><td>${m.max}</td><td><span class="marks-score ${sc}">${ob}</span></td><td>${st}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function renderSemester(idx){
+  const sem=SEMESTER_RESULTS[idx],content=document.getElementById('semContent');content.innerHTML='';
+  const sb=document.createElement('div');sb.className='sem-summary-bar glass-card';
+  sb.innerHTML=`<div class="sem-stat"><span class="sem-stat-val">${sem.sgpa}</span><span class="sem-stat-lbl">SGPA</span></div><div class="sem-stat"><span class="sem-stat-val">${sem.gpa}</span><span class="sem-stat-lbl">Cumulative GPA</span></div><div class="sem-stat"><span class="sem-stat-val">${sem.subjects.length}</span><span class="sem-stat-lbl">Subjects</span></div><div class="sem-stat"><span class="sem-stat-val">${sem.subjects.reduce((a,s)=>a+s.credits,0)}</span><span class="sem-stat-lbl">Credits</span></div>`;
+  content.appendChild(sb);
+  const wrap=document.createElement('div');wrap.className='sem-table-wrap';
+  const table=document.createElement('table');table.className='marks-table';
+  table.innerHTML=`<thead><tr><th>#</th><th>Subject</th><th>Code</th><th>Credits</th><th>Grade</th><th>Grade Points</th></tr></thead><tbody></tbody>`;
+  const tbody=table.querySelector('tbody');
+  sem.subjects.forEach((s,i)=>{
+    const tr=document.createElement('tr');
+    const gc=s.gradePoints>=9?'high':s.gradePoints>=7?'mid':'low';
+    const gc2=s.grade==='O'?'var(--green)':s.grade.startsWith('A')?'var(--accent)':'var(--yellow)';
+    tr.innerHTML=`<td>${i+1}</td><td>${s.name}</td><td><code style="color:var(--text-muted);font-size:.8rem">${s.code}</code></td><td>${s.credits}</td><td><span style="color:${gc2};font-weight:800;font-family:var(--font-display)">${s.grade}</span></td><td><span class="marks-score ${gc}">${s.gradePoints}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  wrap.appendChild(table);content.appendChild(wrap);
+}
+
+/* =====================================================
+   APPROVALS
+===================================================== */
+function initApprovals(){
+  document.getElementById('odCount').textContent=odData.length+' Requests';
+  document.getElementById('outpassCount').textContent=outpassData.length+' Requests';
+}
+function showApproval(type){
+  document.getElementById('approvalsHome').classList.add('hidden');
+  document.getElementById('odSection').classList.add('hidden');
+  document.getElementById('outpassSection').classList.add('hidden');
+  if(type==='home'){document.getElementById('approvalsHome').classList.remove('hidden');currentApprovalType=null;}
+  else if(type==='od'){currentApprovalType='od';document.getElementById('odSection').classList.remove('hidden');renderApprovals('od','all');}
+  else if(type==='outpass'){currentApprovalType='outpass';document.getElementById('outpassSection').classList.remove('hidden');renderApprovals('outpass','all');}
+}
+function renderApprovals(type,filter){
+  const data=type==='od'?odData:outpassData;
+  const listEl=document.getElementById(type+'List');listEl.innerHTML='';
+  const filtered=filter==='all'?data:data.filter(d=>d.status===filter);
+  if(!filtered.length){listEl.innerHTML=`<div style="text-align:center;padding:2rem;color:var(--text-muted)"><i class="fa-solid fa-inbox" style="font-size:2rem;margin-bottom:.5rem;display:block"></i>No ${filter==='all'?'':filter} requests found.</div>`;return;}
+  const listDiv=document.createElement('div');listDiv.className='approval-list';
+  filtered.forEach((item,i)=>{
+    const card=document.createElement('div');card.className='approval-item';card.style.animationDelay=(i*.06)+'s';
+    const sbc=item.status==='Approved'?'badge-approved':item.status==='Pending'?'badge-pending':'badge-rejected';
+    const ic=type==='od'?'od':'outpass';const icn=type==='od'?'fa-briefcase':'fa-door-open';
+    const fd=new Date(item.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    let extra='';
+    if(item.status==='Approved'&&item.approvedBy) extra=`<div style="font-size:.75rem;color:var(--green);margin-top:.3rem"><i class="fa-solid fa-circle-check"></i> Approved by ${item.approvedBy}</div>`;
+    else if(item.status==='Rejected'&&item.rejectReason) extra=`<div style="font-size:.75rem;color:var(--red);margin-top:.3rem"><i class="fa-solid fa-circle-xmark"></i> Rejected: ${item.rejectReason}</div>`;
+    card.innerHTML=`<div class="approval-item-icon ${ic}"><i class="fa-solid ${icn}"></i></div><div class="approval-item-body"><div class="approval-item-title">${item.title}</div><div class="approval-item-date"><i class="fa-solid fa-calendar"></i> ${fd}</div><div class="approval-item-reason">${item.reason}</div>${extra}</div><div class="approval-item-right"><span class="badge ${sbc}"><i class="fa-solid ${item.status==='Approved'?'fa-check':item.status==='Pending'?'fa-clock':'fa-xmark'}"></i>${item.status}</span></div>`;
+    listDiv.appendChild(card);
+  });
+  listEl.appendChild(listDiv);
+}
+function filterApprovals(type,filter,btn){
+  document.querySelectorAll(`#${type}Section .filter-tab`).forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');renderApprovals(type,filter);
+}
+function showNewRequestModal(type){
+  currentApprovalType=type;
+  document.getElementById('modalTitle').textContent=type==='od'?'New On-Duty Request':'New Outpass Request';
+  document.getElementById('modalBackdrop').classList.remove('hidden');
+  document.getElementById('reqDate').min=new Date().toISOString().split('T')[0];
+  document.getElementById('reqDate').value='';document.getElementById('reqReason').value='';
+}
+function closeModal(){document.getElementById('modalBackdrop').classList.add('hidden');}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target===document.getElementById('modalBackdrop'))closeModal();});
+function submitRequest(){
+  const date=document.getElementById('reqDate').value,reason=document.getElementById('reqReason').value.trim();
+  if(!date){alert('Please select a date.');return;}if(!reason){alert('Please enter a reason.');return;}
+  const nr={id:'new_'+Date.now(),title:currentApprovalType==='od'?'New OD Request':'New Outpass Request',date,reason,status:'Pending',approvedBy:null};
+  if(currentApprovalType==='od'){odData.unshift(nr);document.getElementById('odCount').textContent=odData.length+' Requests';}
+  else{outpassData.unshift(nr);document.getElementById('outpassCount').textContent=outpassData.length+' Requests';}
+  closeModal();renderApprovals(currentApprovalType,'all');
+  document.querySelectorAll(`#${currentApprovalType}Section .filter-tab`).forEach((t,i)=>t.classList.toggle('active',i===0));
+  showToast('Request submitted successfully! Status: Pending');
+}
+
+/* =====================================================
+   NOTES
+===================================================== */
+let notesInited=false;
+function initNotes(){
+  if(notesInited)return;notesInited=true;
+  renderSubjects();
+}
+function renderSubjects(){
+  const grid=document.getElementById('subjectsGrid');grid.innerHTML='';
+  NOTES_DATA.forEach((subj,i)=>{
+    const card=document.createElement('div');card.className='subject-card';card.style.animationDelay=(i*.07)+'s';
+    card.innerHTML=`<div class="subject-card-icon"><i class="fa-solid ${subj.icon}"></i></div><h4>${subj.subject}</h4><p>${subj.code} · ${subj.units.length} Units</p>`;
+    card.addEventListener('click',()=>selectSubject(subj));grid.appendChild(card);
+  });
+}
+function selectSubject(subj){
+  selectedSubject=subj;
+  document.getElementById('notesStep1').classList.add('hidden');
+  document.getElementById('notesStep2').classList.remove('hidden');
+  document.getElementById('notesStep3').classList.add('hidden');
+  document.getElementById('selectedSubjectName').textContent=subj.subject;
+  updateBreadcrumb(2,subj.subject);
+  const grid=document.getElementById('unitsGrid');grid.innerHTML='';
+  subj.units.forEach((unit,i)=>{
+    const card=document.createElement('div');card.className='unit-card';card.style.animationDelay=(i*.07)+'s';
+    card.innerHTML=`<div class="unit-card-num">${i+1}</div><div><h4>${unit.name}: ${unit.title}</h4><p>${unit.topics}</p></div>`;
+    card.addEventListener('click',()=>selectUnit(unit));grid.appendChild(card);
+  });
+}
+function selectUnit(unit){
+  document.getElementById('notesStep2').classList.add('hidden');
+  document.getElementById('notesStep3').classList.remove('hidden');
+  document.getElementById('selectedUnitName').textContent=unit.name+': '+unit.title;
+  updateBreadcrumb(3,unit.name);
+  const area=document.getElementById('notesContentArea');area.innerHTML='';
+  const desc=document.createElement('div');desc.className='glass-card';desc.style.cssText='padding:1rem 1.2rem;margin-bottom:1rem;';
+  desc.innerHTML=`<div style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Topics Covered</div><div style="color:var(--text-secondary);font-size:.9rem">${unit.topics}</div>`;
+  area.appendChild(desc);
+  const ft=document.createElement('h4');ft.style.cssText='color:var(--text-primary);font-family:var(--font-display);font-size:.95rem;margin-bottom:.75rem';
+  ft.innerHTML=`<i class="fa-solid fa-folder-open" style="color:var(--accent);margin-right:.4rem"></i>Study Materials`;area.appendChild(ft);
+  const list=document.createElement('div');list.className='notes-file-list';
+  unit.files.forEach((file,i)=>{
+    const item=document.createElement('div');item.className='notes-file-item';item.style.animationDelay=(i*.08)+'s';
+    const ic=file.type==='pdf'?'pdf':file.type==='ppt'?'ppt':'notes';
+    const icn=file.type==='pdf'?'fa-file-pdf':file.type==='ppt'?'fa-file-powerpoint':'fa-file-lines';
+    item.innerHTML=`<div class="file-icon ${ic}"><i class="fa-solid ${icn}"></i></div><div class="file-meta"><div class="file-name">${file.name}</div><div class="file-size">${file.type.toUpperCase()} · ${file.size}</div></div><button class="file-dl-btn" onclick="showToast('Downloading &quot;${file.name}&quot;...')"><i class="fa-solid fa-download"></i>Download</button>`;
+    list.appendChild(item);
+  });
+  area.appendChild(list);
+}
+function notesGoBack(toStep){
+  if(toStep===1){
+    selectedSubject=null;
+    document.getElementById('notesStep1').classList.remove('hidden');
+    document.getElementById('notesStep2').classList.add('hidden');
+    document.getElementById('notesStep3').classList.add('hidden');
+    updateBreadcrumb(1);
+  }else if(toStep===2){
+    document.getElementById('notesStep2').classList.remove('hidden');
+    document.getElementById('notesStep3').classList.add('hidden');
+    updateBreadcrumb(2,selectedSubject?selectedSubject.subject:'');
+  }
+}
+function updateBreadcrumb(step,label){
+  const bc=document.getElementById('notesBreadcrumb');
+  if(step===1) bc.innerHTML=`<span class="bc-item active">Subjects</span>`;
+  else if(step===2) bc.innerHTML=`<span class="bc-item" onclick="notesGoBack(1)">Subjects</span><span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i></span><span class="bc-item active">${label}</span>`;
+  else bc.innerHTML=`<span class="bc-item" onclick="notesGoBack(1)">Subjects</span><span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i></span><span class="bc-item" onclick="notesGoBack(2)">${selectedSubject?selectedSubject.subject:''}</span><span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i></span><span class="bc-item active">${label}</span>`;
+}
+
+/* =====================================================
+   EVENTS
+===================================================== */
+let eventsInited=false;
+function initEvents(){
+  if(eventsInited)return;eventsInited=true;
+  renderFeaturedEvent();renderEvents('all');
+}
+function renderFeaturedEvent(){
+  const f=EVENTS_DATA.find(e=>e.featured);if(!f)return;
+  const el=document.getElementById('featuredEvent');
+  const ed=new Date(f.date).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const dl=new Date(f.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'long'});
+  el.innerHTML=`<div class="featured-badge"><i class="fa-solid fa-star"></i>Featured Event</div><h3>${f.title}</h3><p>${f.description}</p><div class="featured-event-meta"><div class="feat-meta-item"><i class="fa-solid fa-calendar"></i>${ed}</div><div class="feat-meta-item"><i class="fa-solid fa-location-dot"></i>${f.venue}</div><div class="feat-meta-item"><i class="fa-solid fa-hourglass-half" style="color:var(--yellow)"></i>Register by ${dl}</div></div><button class="register-btn" onclick="registerEvent('${f.id}')"><i class="fa-solid fa-arrow-right-to-bracket"></i>Register Now</button>`;
+}
+function renderEvents(filter){
+  const grid=document.getElementById('eventsGrid');grid.innerHTML='';
+  const list=filter==='all'?EVENTS_DATA.filter(e=>!e.featured):EVENTS_DATA.filter(e=>e.type===filter);
+  if(!list.length){grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted)"><i class="fa-solid fa-calendar-xmark" style="font-size:2rem;margin-bottom:.5rem;display:block"></i>No events in this category.</div>`;return;}
+  const tc={hackathon:{label:'Hackathon',icon:'fa-code',cls:'type-hackathon'},fest:{label:'Fest',icon:'fa-music',cls:'type-fest'},technical:{label:'Technical',icon:'fa-microchip',cls:'type-technical'},workshop:{label:'Workshop',icon:'fa-chalkboard-teacher',cls:'type-workshop'}};
+  list.forEach((evt,i)=>{
+    const cfg=tc[evt.type]||{label:evt.type,icon:'fa-calendar',cls:'type-technical'};
+    const card=document.createElement('div');card.className='event-card';card.style.animationDelay=(i*.07)+'s';
+    const ed=new Date(evt.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const dl=new Date(evt.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const rb=evt.registrationOpen?`<button class="register-btn" style="margin-top:0;padding:.35rem .8rem;font-size:.75rem" onclick="registerEvent('${evt.id}')"><i class="fa-solid fa-plus"></i>Register</button>`:`<span style="color:var(--text-muted);font-size:.75rem"><i class="fa-solid fa-lock"></i>Closed</span>`;
+    card.innerHTML=`<div class="event-card-type ${cfg.cls}"><i class="fa-solid ${cfg.icon}"></i>${cfg.label}</div><h4>${evt.title}</h4><p>${evt.description}</p><div class="event-card-footer"><span class="event-date"><i class="fa-solid fa-calendar"></i>${ed}</span><span class="event-venue" style="display:flex;align-items:center;gap:.3rem"><i class="fa-solid fa-location-dot" style="color:var(--teal)"></i>${evt.venue.split(',')[0]}</span><span class="event-deadline"><i class="fa-solid fa-clock"></i>Deadline: ${dl}</span>${rb}</div>`;
+    grid.appendChild(card);
+  });
+}
+function filterEvents(filter,btn){
+  document.querySelectorAll('.evt-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderEvents(filter);
+}
+function registerEvent(id){const e=EVENTS_DATA.find(x=>x.id===id);if(e)showToast(`Registered for "${e.title}"! Check your email.`);}
+
+/* =====================================================
+   CALENDAR
+===================================================== */
+let calInited=false;
+function initCalendar(){
+  if(calInited)return;calInited=true;
+  renderCalendar();renderCalEventsList('all');
+}
+function renderCalendar(){
+  const mNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthYear').textContent=mNames[calMonth]+' '+calYear;
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  const evMap={};
+  CALENDAR_EVENTS.forEach(ev=>{
+    const d=ev.date;
+    const pri={exam:4,ia:3,holiday:2,event:1};
+    if(!evMap[d]||pri[ev.type]>(pri[evMap[d]]||0)) evMap[d]=ev.type;
+  });
+  for(let i=0;i<firstDay;i++){const e=document.createElement('div');e.className='cal-day empty';grid.appendChild(e);}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const et=evMap[ds];
+    const isToday=today.getDate()===d&&today.getMonth()===calMonth&&today.getFullYear()===calYear;
+    const cell=document.createElement('div');
+    cell.className='cal-day'+(et?' '+et:'')+(isToday?' today':'');
+    cell.innerHTML=d+(et?'<span class="day-dot"></span>':'');
+    cell.addEventListener('click',()=>{
+      document.querySelectorAll('.cal-day').forEach(c=>c.classList.remove('selected'));
+      cell.classList.add('selected');showDayEvents(ds);
+    });
+    grid.appendChild(cell);
+  }
+}
+function changeMonth(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+function showDayEvents(ds){
+  const evs=CALENDAR_EVENTS.filter(e=>e.date===ds);if(!evs.length)return;
+  const list=document.getElementById('calEventsList');list.innerHTML='';
+  evs.forEach(ev=>list.insertAdjacentHTML('afterbegin',buildCalEventHTML(ev)));
+  list.scrollTop=0;
+}
+function renderCalEventsList(filter){
+  const list=document.getElementById('calEventsList');list.innerHTML='';
+  let evs=filter==='all'?[...CALENDAR_EVENTS]:CALENDAR_EVENTS.filter(e=>e.type===filter);
+  evs.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(!evs.length){list.innerHTML=`<div style="color:var(--text-muted);font-size:.85rem;padding:1rem 0">No events found.</div>`;return;}
+  evs.forEach(ev=>list.insertAdjacentHTML('beforeend',buildCalEventHTML(ev)));
+}
+function buildCalEventHTML(ev){
+  const ti={holiday:'fa-umbrella-beach',exam:'fa-pen',ia:'fa-clipboard-list',event:'fa-star'}[ev.type]||'fa-calendar';
+  const tl={holiday:'Holiday',exam:'Exam',ia:'Internal Assessment',event:'Event'}[ev.type]||ev.type;
+  const df=new Date(ev.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="cal-event-item ${ev.type}"><div class="cal-event-name"><i class="fa-solid ${ti}" style="margin-right:.4rem;font-size:.75rem"></i>${ev.title}</div><div class="cal-event-date"><i class="fa-solid fa-calendar"></i>${df}<span style="margin-left:auto;font-size:.68rem;opacity:.6">${tl}</span></div></div>`;
+}
+function filterCalEvents(filter,btn){
+  document.querySelectorAll('.cal-ftab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');renderCalEventsList(filter);
+}
+
+/* =====================================================
+   TOAST
+===================================================== */
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>${msg}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+</script>
+</body>
+</html>
